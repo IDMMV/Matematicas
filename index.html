@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MatemáticasPE — Cálculos y Computaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --primary: #008080;
+    --primary-dark: #005c5c;
+    --bg-light: #f4f6f8;
+    --card-bg: #006666;
+    --text-dark: #2d3748;
+    --text-light: #ffffff;
+    --accent: #ff7f50;
+    --border-radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
+  body { background-color: var(--bg-light); color: var(--text-dark); }
+
+  /* CABECERA ESTILO BRAINPOP */
+  .header-banner {
+    background: linear-gradient(to right, #00b3b3, #ffffff);
+    padding: 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    border-bottom: 4px solid var(--primary);
+  }
+  .logo-container {
+    background-color: #2d3748;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--text-light);
+  }
+  .logo-container i { font-size: 60px; color: var(--accent); }
+  .title-area h1 { font-family: 'Fredoka One', cursive; font-size: 42px; color: var(--text-dark); }
+  .title-area p { font-size: 18px; color: var(--primary-dark); font-weight: 700; margin-top: 5px; }
+
+  /* BARRA DE BÚSQUEDA */
+  .search-section { max-width: 600px; margin: 30px auto; padding: 0 20px; position: relative; }
+  .search-section input {
+    width: 100%; padding: 15px 20px 15px 45px; border-radius: 30px;
+    border: 2px solid var(--primary); font-size: 16px; outline: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  }
+  .search-section i { position: absolute; left: 35px; top: 18px; color: var(--primary); font-size: 20px; }
+
+  /* CONTENEDOR PRINCIPAL */
+  .main-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .section-title {
+    background-color: var(--primary); color: var(--text-light);
+    text-align: center; padding: 12px; font-size: 22px;
+    font-family: 'Fredoka One', cursive; border-radius: 8px; margin-bottom: 30px;
+  }
+
+  /* REJILLA DE CATEGORÍAS */
+  .categories-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px; margin-bottom: 40px;
+  }
+  .category-card {
+    background-color: var(--card-bg); color: var(--text-light);
+    border-radius: var(--border-radius); padding: 20px;
+    display: flex; align-items: center; gap: 20px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .category-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
+  .icon-wrapper {
+    background-color: #70dbdb; width: 80px; height: 80px;
+    border-radius: var(--border-radius); display: flex;
+    align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0;
+  }
+  .category-card h3 { font-size: 20px; font-weight: 800; }
+
+  /* ZONA DE DETALLES (FÓRMULAS, VIDEOS Y QUIZ) */
+  .workspace { display: none; background: white; padding: 30px; border-radius: var(--border-radius); box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-top: 20px; }
+  .workspace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  @media (max-width: 800px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+  /* CARDS DE FÓRMULAS */
+  .formula-list { display: flex; flex-direction: column; gap: 15px; max-height: 500px; overflow-y: auto; padding-right: 10px; }
+  .formula-item-card { background: var(--bg-light); border-left: 5px solid var(--primary); padding: 15px; border-radius: 6px; cursor: pointer; }
+  .formula-item-card h4 { color: var(--primary-dark); font-size: 18px; margin-bottom: 5px; }
+  .display-formula { font-family: 'JetBrains Mono', monospace; background: #e2e8f0; padding: 8px; border-radius: 4px; text-align: center; color: #c53030; font-weight: bold; margin: 8px 0; }
+  .display-atajo { font-size: 13px; color: #2b6cb0; font-weight: 700; background: #ebf8ff; padding: 6px; border-radius: 4px; }
+
+  /* VIDEO Y QUIZ INTERACTIVO */
+  .media-box { display: flex; flex-direction: column; gap: 20px; }
+  .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--border-radius); background: #000; }
+  .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+  /* PANEL DE QUIZ COMPACTO */
+  .quiz-box { background: var(--bg-light); padding: 20px; border-radius: var(--border-radius); border: 2px dashed var(--primary); }
+  .quiz-header { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 15px; color: var(--primary-dark); }
+  .opt-btn { width: 100%; text-align: left; padding: 12px; margin: 6px 0; border: 1px solid #cbd5e0; background: white; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.15s; }
+  .opt-btn:hover { background: #edf2f7; border-color: var(--primary); }
+  .opt-btn.correct { background: #c6f6d5; border-color: #38a169; color: #22543d; }
+  .opt-btn.wrong { background: #fed7d7; border-color: #e53e3e; color: #742a2a; }
+  .btn-action { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 800; cursor: pointer; margin-top: 10px; float: right; }
+
+  /* OCULTAR ELEMENTOS */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="header-banner">
+  <div class="logo-container"><i class="ti ti-calculator"></i></div>
+  <div class="title-area">
+    <h1>Matemáticas</h1>
+    <p>Cálculos y computaciones</p>
+  </div>
+</header>
+
+<section class="search-section">
+  <i class="ti ti-search"></i>
+  <input type="text" id="mainSearch" placeholder="Busca atajos, fórmulas o temas especiales..." oninput="ejecutarBusquedaGlobal()">
+</section>
+
+<main class="main-container">
+  <div class="section-title">Categorías de Matemáticas</div>
+
+  <div class="categories-grid" id="categoriesGrid">
+    <div class="category-card" onclick="cargarCategoria('educacion-financiera')">
+      <div class="icon-wrapper" style="background-color: #ffeb99;"><i class="ti ti-coin" style="color: #e6b800;"></i></div>
+      <h3>Educación Financiera</h3>
+    </div>
+    <div class="category-card" onclick="cargarCategoria('algebra')">
+      <div class="icon-wrapper" style="background-color: #ffcccc;"><i class="ti ti-variable" style="color: #cc0000;"></i></div>
+      <h3>Álgebra</h3>
+    </div>
+    <div class="category-card" onclick="cargarCategoria('geometria')">
+      <div class="icon-wrapper" style="background-color: #ccffcc;"><i class="ti ti-geometry" style="color: #009900;"></i></div>
+      <h3>Geometría y Medición</h3>
+    </div>
+    <div class="category-card" onclick="cargarCategoria('numeros')">
+      <div class="icon-wrapper" style="background-color: #cce6ff;"><i class="ti ti-numbers" style="color: #0066cc;"></i></div>
+      <h3>Números y Operadores</h3>
+    </div>
+    <div class="category-card" onclick="cargarCategoria('analisis-datos')">
+      <div class="icon-wrapper" style="background-color: #e6ccff;"><i class="ti ti-chart-line" style="color: #6600cc;"></i></div>
+      <h3>Análisis de Datos</h3>
+    </div>
+    <div class="category-card" onclick="cargarCategoria('probabilidad')">
+      <div class="icon-wrapper" style="background-color: #ffccff;"><i class="ti ti-dice" style="color: #cc00cc;"></i></div>
+      <h3>Probabilidad</h3>
+    </div>
+  </div>
+
+  <section class="workspace" id="workspaceZone">
+    <h2 id="workspaceTitle" style="margin-bottom: 20px; font-family: 'Fredoka One', cursive; color: var(--primary);">Fórmulas Disponibles</h2>
+    <div class="workspace-grid">
+      
+      <div class="formula-list" id="formulaListContainer"></div>
+
+      <div class="media-box">
+        <div class="video-container">
+          <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+        </div>
+        
+        <div class="quiz-box hidden" id="quizBox">
+          <div class="quiz-header">
+            <span id="quizProgress">Pregunta 1 de 20</span>
+            <span id="quizScore" style="color: var(--accent);">⭐ 0 pts</span>
+          </div>
+          <div id="quizQuestion" style="font-weight: 800; font-size: 16px; margin-bottom: 12px;">Cargando pregunta...</div>
+          <div id="quizOptions"></div>
+          <div id="quizFeedback" style="margin-top: 10px; font-size: 13px; font-weight: 700; display: none;"></div>
+          <button class="btn-action hidden" id="btnNextQuestion" onclick="siguientePregunta()">Siguiente</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script src="database.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

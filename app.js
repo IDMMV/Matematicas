@@ -1,4 +1,4 @@
-// app.js - Motor lógico del Sistema de Control de Fórmulas y Quizzes
+// app.js - Motor lógico del Sistema de Control de Fórmulas y Quizzes de 20 Preguntas
 let formulasFiltradas = [];
 let quizActual = [];
 let qIdx = 0;
@@ -11,7 +11,6 @@ function cargarCategoria(catId) {
   document.getElementById('workspaceZone').classList.remove('hidden');
   document.getElementById('workspaceZone').style.display = 'block';
   
-  // Cambiar título del contenedor de trabajo
   const nombres = {
     'educacion-financiera': 'Educación Financiera',
     'algebra': 'Álgebra',
@@ -24,7 +23,7 @@ function cargarCategoria(catId) {
   
   renderizarListaFormulas(formulasFiltradas);
   
-  // Auto-seleccionar la primera fórmula si existe para cargar video y quiz inicial
+  // Selección automática de la primera fórmula para cargar su multimedia
   if (formulasFiltradas.length > 0) {
     seleccionarFormula(formulasFiltradas[0].id);
   }
@@ -34,7 +33,7 @@ function cargarCategoria(catId) {
 function renderizarListaFormulas(lista) {
   const container = document.getElementById('formulaListContainer');
   if (lista.length === 0) {
-    container.innerHTML = `<p style="color:var(--muted); padding:20px;">No se encontraron resultados para la búsqueda.</p>`;
+    container.innerHTML = `<p style="color:#718096; padding:20px;">No se encontraron resultados para la búsqueda.</p>`;
     return;
   }
 
@@ -48,31 +47,30 @@ function renderizarListaFormulas(lista) {
   `).join('');
 }
 
-// Al seleccionar una fórmula, se actualiza el reproductor de video y se reinicia el Quiz
+// Actualizar video e inicializar Quiz de 20 preguntas fijas al seleccionar una fórmula
 function seleccionarFormula(fId) {
   const f = window.FORMULAS_DB.find(form => form.id === fId);
   if (!f) return;
 
-  // Actualizar Video desde base de datos
+  // Actualizar Video
   document.getElementById('videoPlayer').src = f.videoUrl;
 
-  // Inicializar o rellenar banco de preguntas para garantizar las 20 solicitadas
-  // Si tu base de datos tiene menos de 20 por el momento, el sistema clona dinámicamente para pruebas sin romperse
+  // Construir el Quiz de 20 preguntas
   quizActual = [...f.quiz];
+  // Si la base de datos temporal tiene menos de 20, se auto-rellena para evitar cierres inesperados de la app
   while (quizActual.length < 20 && f.quiz.length > 0) {
     quizActual = quizActual.concat(f.quiz.map(q => ({ ...q, clon: true })));
   }
-  // Cortar exactamente en 20 preguntas fijas
-  quizActual = quizActual.slice(0, 20);
+  quizActual = quizActual.slice(0, 20); // Fijar límite en 20
 
-  // Reiniciar variables del Quiz
+  // Reiniciar Quiz
   qIdx = 0;
   qPts = 0;
   document.getElementById('quizBox').classList.remove('hidden');
   renderizarPregunta();
 }
 
-// Renderizar pregunta del Quiz actual
+// Renderizar pregunta actual del Quiz
 function renderizarPregunta() {
   qRespondida = false;
   document.getElementById('btnNextQuestion').classList.add('hidden');
@@ -91,7 +89,7 @@ function renderizarPregunta() {
   `).join('');
 }
 
-// Evaluar la opción presionada por el usuario
+// Evaluar respuesta seleccionada
 function evaluarRespuesta(optIdx, btnEl) {
   if (qRespondida) return;
   qRespondida = true;
@@ -109,28 +107,28 @@ function evaluarRespuesta(optIdx, btnEl) {
 
   if (optIdx === qData.ok) {
     qPts += 10;
-    fb.className = 'quiz-fb';
-    fb.innerHTML = `<span style="color:#2f855a">✅ ¡Correcto! +10 puntos.</span><br><span style="color:#4a5568; font-weight:normal">${qData.exp}</span>`;
+    fb.innerHTML = `<span style="color:#2f855a">✅ ¡Correcto! +10 puntos.</span><br><span style="color:#4a5568; font-weight:normal; font-size:13px;">${qData.exp}</span>`;
   } else {
     if (optIdx !== -1) btnEl.classList.add('wrong');
-    fb.innerHTML = `<span style="color:#c53030">❌ Incorrecto.</span><br><span style="color:#4a5568; font-weight:normal">${qData.exp}</span>`;
+    fb.innerHTML = `<span style="color:#c53030">❌ Incorrecto.</span><br><span style="color:#4a5568; font-weight:normal; font-size:13px;">${qData.exp}</span>`;
   }
 
   document.getElementById('quizScore').textContent = `⭐ ${qPts} pts`;
   document.getElementById('btnNextQuestion').classList.remove('hidden');
 }
 
+// Avanzar en el Quiz secuencial
 function siguientePregunta() {
   qIdx++;
   if (qIdx < 20) {
     renderizarPregunta();
   } else {
-    // Fin del Quiz de 20 preguntas
-    document.getElementById('quizQuestion').textContent = "¡Quiz Completado con Éxito! 🎉";
+    // Pantalla de cierre al completar las 20 preguntas
+    document.getElementById('quizQuestion').textContent = "¡Quiz de 20 preguntas Completado! 🎉";
     document.getElementById('quizOptions').innerHTML = `
       <div style="text-align:center; padding:15px; background:white; border-radius:8px; border:1px solid #cbd5e0;">
         <p style="font-size:18px; font-weight:bold; color:var(--primary-dark);">Puntaje Final: ${qPts} / 200 puntos</p>
-        <p style="font-size:14px; color:#718096; margin-top:5px;">Dominas el módulo analizado.</p>
+        <p style="font-size:14px; color:#718096; margin-top:5px;">¡Sigue así, estás dominando la materia!</p>
       </div>
     `;
     document.getElementById('quizFeedback').style.display = 'none';
@@ -138,7 +136,7 @@ function siguientePregunta() {
   }
 }
 
-// Buscador predictivo global sin tildes ni mayúsculas
+// Motor de búsqueda predictivo (Normalizado sin tildes ni mayúsculas)
 function ejecutarBusquedaGlobal() {
   const query = document.getElementById('mainSearch').value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   
@@ -156,7 +154,6 @@ function ejecutarBusquedaGlobal() {
     return nombre.includes(query) || formula.includes(query) || atajo.includes(query) || desc.includes(query);
   });
 
-  // Si encuentra algo en la búsqueda global, fuerza la visualización del panel
   document.getElementById('workspaceZone').classList.remove('hidden');
   document.getElementById('workspaceZone').style.display = 'block';
   renderizarListaFormulas(encontradas);
